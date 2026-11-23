@@ -20,8 +20,7 @@ const schema = z.object({
         .pipe(z.string().min(8, 'Be more thoughtful (at least 8 characters)').max(256, 'Keep it concise (max 256 characters)')),
     author: z
         .string()
-        .transform((v) => sanitise(v))
-        .transform((v) => (v === '' ? undefined : v))
+        .transform((v) => sanitise(v).toLowerCase() || undefined)
         .pipe(z.string().max(32, "I don't need your autobiography (max 32 characters)").optional()),
 });
 
