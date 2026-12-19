@@ -65,7 +65,7 @@ export default function ThoughtForm() {
                 <input
                     id="author"
                     name="author"
-                    placeholder="Kathleen, You've Got Mail (1998)"
+                    placeholder="bilal"
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     className="w-full rounded-lg border border-white/20 px-3 py-2 text-sm text-white placeholder-white/50 focus:ring-1 focus:ring-white/50 focus:outline-none"

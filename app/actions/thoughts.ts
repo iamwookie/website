@@ -50,7 +50,7 @@ export async function createThought(_: FormState, formData: FormData): Promise<F
     if (!validated.success) return { errors: z.treeifyError(validated.error) };
 
     const { success } = await thoughtLimiter.limit(`create:${getClientIP(await headers())}`);
-    if (!success) return { errors: { errors: ['You are submitting too many thoughts.'] } };
+    if (!success) return { errors: { errors: ['You may be overthinking, try again later.'] } };
 
     const { thought, author } = validated.data;
 
