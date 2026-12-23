@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotionConfig } from 'motion/react';
 import { useState, useEffect } from 'react';
 
 const TEXT = ['☠', '✦', '✧', '☾', '✹', '✶', '✻', '❂', '❉', '❖', '★', '☆', '☼', '影', '夜', '夢', '闇', '空', '零', '死'];
@@ -19,14 +19,12 @@ interface Echo {
 }
 
 export default function Echoes() {
-    const prefersReducedMotion = useReducedMotion();
-    return prefersReducedMotion ? null : <AnimatedEchoes />;
-}
-
-function AnimatedEchoes() {
     const [echoes, setEchoes] = useState<Echo[]>([]);
+    const reducedMotion = useReducedMotionConfig(); // follows the layout's MotionConfig; only read in the effect, so server and client render the same empty container
 
     useEffect(() => {
+        if (reducedMotion) return; // no echoes under reduced motion
+
         let acc = 0;
         let last = performance.now();
         let raf: number;
@@ -58,7 +56,7 @@ function AnimatedEchoes() {
 
         raf = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(raf);
-    }, []);
+    }, [reducedMotion]);
 
     return (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none">
