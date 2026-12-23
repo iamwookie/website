@@ -2,9 +2,6 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-
-import { usePhase } from '@components/Orchestrator';
 
 const MotionLink = motion.create(Link);
 
@@ -17,18 +14,10 @@ const letters = [
     { id: 5, content: 'l' },
 ];
 
-// animation time: ~2s (dot collapses 1.4s after the chrome phase starts, or after mount on direct loads)
+// animation time: ~0.7s (dot fades out, then the letters close the gap, once the header has faded in)
 
-export default function Title() {
-    const [items, setItems] = useState(letters);
-    const { phase } = usePhase();
-    const shown = phase === 'chrome' || phase === 'direct'; // final phases, so this only turns true once
-
-    useEffect(() => {
-        if (!shown) return;
-        const timer = setTimeout(() => setItems(letters.filter(({ id }) => id !== 3)), 1400);
-        return () => clearTimeout(timer);
-    }, [shown]);
+export default function Title({ collapsed }: { collapsed: boolean }) {
+    const items = collapsed ? letters.filter(({ content }) => content !== '.') : letters;
 
     return (
         <MotionLink

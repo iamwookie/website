@@ -9,7 +9,7 @@ import { nextPhase, phaseForPath, type Phase } from '@components/variants';
 // animation time (first load of '/'): thought (no entrance, skeleton until it has loaded in)
 // -> socials ~1.6s (0.2s pause, then row expands, icons stagger in from the centre)
 // -> hero ~0.8s (container reveals top to bottom)
-// -> chrome 0.4s (header and footer fade in), title dot collapses 1.4s after
+// -> chrome 0.4s (header and footer fade in), then the title dot collapses (~0.7s)
 
 const PhaseContext = createContext<{ phase: Phase; complete: (completed: AnimationDefinition) => void }>({
     phase: 'direct',
