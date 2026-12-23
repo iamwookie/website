@@ -1,4 +1,5 @@
 import type { ThoughtData } from '@/types';
+import ThoughtText from '@components/thoughts/ThoughtText';
 import Popover from '@components/ui/Popover';
 import { redis } from '@lib/redis';
 
@@ -26,7 +27,7 @@ async function fetchThought(): Promise<ThoughtData> {
     };
 
     const length = await redis.llen(R_THOUGHTS_APPROVED);
-    if (!length || length == 0) return fallback;
+    if (!length) return fallback;
 
     const index = await redis.incr(R_THOUGHTS_INDEX);
     thought = await redis.lindex(R_THOUGHTS_APPROVED, -(((index - 1) % length) + 1)); // reverse order
@@ -44,16 +45,13 @@ export default async function Thought() {
     const delta = nextTimestamp() - now;
     const minutes = Math.floor((delta % 3600) / 60);
 
-    const plural = (num: number, word: string) => `${num} ${word}${num == 1 ? '' : 's'}`;
+    const plural = (num: number, word: string) => `${num} ${word}${num === 1 ? '' : 's'}`;
 
     const countdown = delta < 60 ? 'Updates in less than a minute' : `Updates in ${plural(minutes, 'minute')}`;
 
     return (
         <Popover content={countdown} label="time until the next thought">
-            <div className="flex max-w-4xl flex-col gap-2">
-                <h1 className="text-center text-xl sm:text-2xl md:text-3xl">{thought.content}</h1>
-                <p className="text-center text-xs opacity-50 sm:text-sm md:text-base">{thought.author ?? 'Anonymous'}</p>
-            </div>
+            <ThoughtText content={thought.content} author={thought.author ?? 'Anonymous'} />
         </Popover>
     );
 }

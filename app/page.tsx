@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import ThoughtLoading from '@/app/components/thoughts/Loading';
 import Thought from '@/app/components/thoughts/Thought';
+import Hero from '@components/Hero';
 import Socials from '@components/Socials';
 import Button from '@components/ui/Button';
 
@@ -29,13 +30,15 @@ export default function Home() {
 
                 <Socials />
 
-                <a href="mailto:mail@bil.al" aria-label="Contact via Email">
-                    <Button>Contact</Button>
-                </a>
+                <Hero>
+                    <a href="mailto:mail@bil.al" aria-label="Contact via Email">
+                        <Button>Contact</Button>
+                    </a>
 
-                <Views id="index" />
+                    <Views id="index" />
 
-                <Spotify />
+                    <Spotify />
+                </Hero>
             </section>
         </main>
     );

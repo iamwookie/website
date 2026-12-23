@@ -1,3 +1,15 @@
 allowBuilds:
     sharp: true
     unrs-resolver: true
+
+# these work with the installed versions, but their peer ranges don't say so yet; remove each once it does
+peerDependencyRules:
+    allowedVersions:
+        eslint-plugin-import>eslint: '10'
+        eslint-plugin-jsx-a11y>eslint: '10'
+        eslint-plugin-react>eslint: '10'
+        '@typescript-eslint/typescript-estree>@typescript/native': '7'
+
+# import/order crashes on ESLint 10; fixed upstream (import-js/eslint-plugin-import#3230), remove once released
+patchedDependencies:
+    eslint-plugin-import@2.32.0: patches/eslint-plugin-import@2.32.0.patch

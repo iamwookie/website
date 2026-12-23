@@ -2,6 +2,7 @@ import './globals.css';
 
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { MotionConfig } from 'motion/react'; // client component, safe in this server layout (motion/react-client only has motion.* components)
 import type { Metadata, Viewport } from 'next';
 import dynamic from 'next/dynamic';
 import { Roboto_Mono } from 'next/font/google';
@@ -9,6 +10,7 @@ import { Roboto_Mono } from 'next/font/google';
 const Echoes = dynamic(() => import('@components/Echoes'));
 import Footer from '@components/Footer';
 import Header from '@components/Header';
+import Orchestrator from '@components/Orchestrator';
 import * as Toast from '@components/ui/Toast';
 
 const robotoMono = Roboto_Mono({ subsets: ['latin'] });
@@ -35,18 +37,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body className={robotoMono.className}>
                 <div className="root">
                     <Toast.Provider>
-                        {/* Main content */}
-                        <Header />
+                        <MotionConfig reducedMotion="user">
+                            {/* Main content */}
+                            <Orchestrator>
+                                <Header />
 
-                        {children}
+                                {children}
 
-                        <Footer />
+                                <Footer />
+                            </Orchestrator>
 
-                        {/* Echo mask */}
-                        <Echoes />
+                            {/* Echo mask */}
+                            <Echoes />
 
-                        {/* UI */}
-                        <Toast.Wrapper />
+                            {/* UI */}
+                            <Toast.Wrapper />
+                        </MotionConfig>
 
                         {/* Extras */}
                         <Analytics />

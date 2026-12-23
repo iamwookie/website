@@ -20,8 +20,7 @@ const schema = z.object({
         .pipe(z.string().min(8, 'Be more thoughtful (at least 8 characters)').max(256, 'Keep it concise (max 256 characters)')),
     author: z
         .string()
-        .transform((v) => sanitise(v))
-        .transform((v) => (v === '' ? undefined : v))
+        .transform((v) => sanitise(v).toLowerCase() || undefined)
         .pipe(z.string().max(32, "I don't need your autobiography (max 32 characters)").optional()),
 });
 
@@ -51,7 +50,7 @@ export async function createThought(_: FormState, formData: FormData): Promise<F
     if (!validated.success) return { errors: z.treeifyError(validated.error) };
 
     const { success } = await thoughtLimiter.limit(`create:${getClientIP(await headers())}`);
-    if (!success) return { errors: { errors: ['You are submitting too many thoughts.'] } };
+    if (!success) return { errors: { errors: ['You may be overthinking, try again later.'] } };
 
     const { thought, author } = validated.data;
 
