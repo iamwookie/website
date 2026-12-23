@@ -47,7 +47,7 @@ class Spotify {
             });
 
             if (res.status !== 200) {
-                if (res.status == 400) {
+                if (res.status === 400) {
                     console.error('[Spotify] Invalid Refresh Token, Fetching...');
                     this.fetchRefreshToken();
                     return;
@@ -75,7 +75,7 @@ class Spotify {
                 cache: 'no-cache',
             });
 
-            if (res.status != 200) return null;
+            if (res.status !== 200) return null;
 
             const data = await res.json();
             if (!data?.item) return null;

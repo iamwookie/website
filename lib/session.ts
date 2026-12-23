@@ -12,7 +12,7 @@ export interface SessionData {
 export const sessionOptions: SessionOptions = {
     password: process.env.SESSION_PASSWORD,
     cookieName: 'session',
-    cookieOptions: { secure: process.env.NODE_ENV == 'production', sameSite: 'lax' },
+    cookieOptions: { secure: process.env.NODE_ENV === 'production', sameSite: 'lax' },
 };
 
 export async function getSession() {
