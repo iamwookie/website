@@ -17,7 +17,7 @@ Applies on top of review skills such as `/code-review` and `/simplify`. Where th
 
 ## Motion internals
 
-Not obvious from the docs. True for motion 14.14, so check again after an upgrade.
+Not obvious from the docs. True for motion 15.0, so check again after an upgrade.
 
 - Children that mount later start from the parent's current `initial`, so changing it on the Orchestrator root affects entrances after client-side navigation.
 - A parent's `transition.delay` doesn't reach its children, but `delayChildren` does. A child's own `delay` overrides it.
