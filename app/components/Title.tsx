@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+import { usePhase } from '@components/Orchestrator';
+
 const MotionLink = motion.create(Link);
 
 const letters = [
@@ -15,14 +17,18 @@ const letters = [
     { id: 5, content: 'l' },
 ];
 
-// animation time: ~2s (initial load)
+// animation time: ~2s (dot collapses 1.4s after the chrome phase starts, or after mount on direct loads)
 
 export default function Title() {
     const [items, setItems] = useState(letters);
+    const { phase } = usePhase();
+    const shown = phase === 'chrome' || phase === 'direct'; // final phases, so this only turns true once
 
     useEffect(() => {
-        setTimeout(() => setItems(letters.filter(({ id }) => id != 3)), 1400);
-    }, []);
+        if (!shown) return;
+        const timer = setTimeout(() => setItems(letters.filter(({ id }) => id !== 3)), 1400);
+        return () => clearTimeout(timer);
+    }, [shown]);
 
     return (
         <MotionLink

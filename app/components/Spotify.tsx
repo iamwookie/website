@@ -2,7 +2,6 @@
 
 import { motion } from 'motion/react';
 import Image from 'next/image';
-import { useState, useRef } from 'react';
 import useSWR from 'swr';
 
 import type { SpotifyData } from '@/types';
@@ -10,25 +9,16 @@ import SpotifyIcon from '@public/assets/icons/spotify.svg';
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
-// animation time: ~3.0s (first load), ~0.8s (subsequent updates)
+// animation time: ~0.6s (expands on mount, so music starting after the page has loaded glides in), ~0.6s (track changes)
+// on first load it has already expanded inside the closed hero container, which then reveals it
 
 export default function Spotify() {
-    const [delay, setDelay] = useState(2.4);
-    const initialSuccessRef = useRef(false);
-
     const { data, error } = useSWR<SpotifyData | null>('/api/spotify/playing', fetcher, {
         revalidateOnFocus: false,
         refreshInterval: 5_000,
-        onSuccess: () => {
-            if (initialSuccessRef.current) return; // return if initial success has already been marked
-            initialSuccessRef.current = true; // mark initial success of request to prevent further calls
-            setTimeout(() => setDelay(0.2), 0); // set shorter delay for the next tick i.e. subsequent updates
-        },
     });
 
     if (!data || error) return null;
-
-    const transition = { delay: delay, duration: 0.4, ease: 'easeOut' as const }; // due to stupid motion applying transition to everything
 
     return (
         <motion.a
@@ -36,12 +26,17 @@ export default function Spotify() {
             target="_blank"
             rel="noreferrer noopener"
             className="mx-auto block overflow-hidden select-none"
-            initial={{ height: 0, marginTop: -16 }} // -16px margin to offset gap-4 on the container
-            animate={{ height: 'auto', marginTop: 0 }}
-            transition={{ height: transition, marginTop: transition }} // due to stupid motion applying transition to everything
+            initial={{
+                height: 0,
+                marginTop: -16, // -16px margin to offset gap-4 on the container
+                opacity: 0,
+                transition: { out: { delay: 0.2, duration: 0.4, ease: 'easeOut' } }, // out: only used for the mount expand, so hover, tap and layout stay instant
+            }}
+            animate={{ height: 'auto', marginTop: 0, opacity: 1 }}
             whileHover={{ opacity: 0.5, scale: 1.05 }}
             whileTap={{ opacity: 0.5, scale: 0.95 }}
-            layout={delay == 0.2 ? true : false} // only animate layout on subsequent updates
+            layout // animate size changes between tracks
+            layoutDependency={data.url} // only measure when the track changes
         >
             <div className="relative overflow-hidden rounded-xl bg-zinc-900 p-4 shadow-lg">
                 {/* Background gradient */}
@@ -59,7 +54,7 @@ export default function Spotify() {
                                 <motion.div
                                     initial={{ opacity: 0, scale: 0.8 }}
                                     animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: delay, duration: 0.4 }}
+                                    transition={{ delay: 0.2, duration: 0.4 }}
                                 >
                                     <Image
                                         src={data.image}
@@ -79,7 +74,7 @@ export default function Spotify() {
                                 // motion props
                                 initial={{ opacity: 0, scale: 0 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: delay + 0.2, duration: 0.4 }}
+                                transition={{ delay: 0.4, duration: 0.4 }}
                             >
                                 <SpotifyIcon size={16} className="h-4 w-4 text-black" />
                             </motion.div>
@@ -92,7 +87,7 @@ export default function Spotify() {
                         className="flex flex-col justify-center gap-1"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: delay + 0.2, duration: 0.2 }}
+                        transition={{ delay: 0.4, duration: 0.2 }}
                     >
                         <h3 className="text-xs font-semibold text-green-400">Now Playing</h3>
                         <h3 className="text-xs font-medium text-white">{data.name}</h3>
